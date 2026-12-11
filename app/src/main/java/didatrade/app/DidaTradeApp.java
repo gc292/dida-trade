@@ -338,13 +338,13 @@ public class DidaTradeApp {
                     System.out.println("\thelp");
                     System.out.println("\tpopulate <n_users>");
                     System.out.println("\tadd <uid> <wallet> <stock>");
-                    System.out.println("\tbuy <uid> <quantity>");
-                    System.out.println("\tsell <uid> <quantity>");
+                    System.out.println("\tbuy <uid> <percentage>");
+                    System.out.println("\tsell <uid> <percentage>");
                     System.out.println("\tbalance <uid>");
                     System.out.println("\tshow");
-                    System.out.println("\tbuyloop");
-                    System.out.println("\tsellloop");
-                    System.out.println("\trandomloop");
+                    System.out.println("\tloopbuy");
+                    System.out.println("\tloopsell");
+                    System.out.println("\tlooprandom");
                     System.out.println("\tlenght loop-lenght");
                     System.out.println("\texit");
                     break;
