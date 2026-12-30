@@ -17,6 +17,22 @@ import java.util.function.IntFunction;
 
 /** Test-only transport harness; all state, services and coordinators are production classes. */
 final class AuditTestSupport extends Assert {
+    static String stateDump(String contents) {
+        int begin = contents.lastIndexOf(" ----------- Users ----------- ");
+        assertTrue(begin >= 0);
+        int end = contents.indexOf(" -----------    done     ----------- ", begin);
+        assertTrue(end > begin);
+        StringBuilder state = new StringBuilder();
+        for (String line : contents.substring(begin, end).split("\n")) {
+            String record = line.trim();
+            // RPC threads also print here; compare all state records, not their interleaved logs.
+            if (record.startsWith("-----------") || record.startsWith("user ") || record.startsWith("order ")) {
+                state.append(record).append('\n');
+            }
+        }
+        return state.toString();
+    }
+
     static String classpath() {
         return System.getProperty("surefire.test.class.path", System.getProperty("java.class.path"));
     }

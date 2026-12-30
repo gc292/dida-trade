@@ -289,12 +289,7 @@ public class ConsensusRegressionTest extends TestCase {
         }
 
         String dump(Path log) throws Exception {
-            String contents = Files.readString(log);
-            int begin = contents.lastIndexOf(" ----------- Users ----------- ");
-            assertTrue(begin >= 0);
-            int end = contents.indexOf(" -----------    done     ----------- ", begin);
-            assertTrue(end > begin);
-            return contents.substring(begin, end);
+            return AuditTestSupport.stateDump(Files.readString(log));
         }
 
         @Override

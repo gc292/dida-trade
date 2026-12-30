@@ -163,26 +163,10 @@ public class FastConsensusRegressionTest extends TestCase {
                 + " -----------    done     ----------- \n";
         String noisy = clean.replace("\t user", "Paxos acceptor: going to notify learners\n"
                 + "instance: 3\nballot: 1\nvalue: 1050\nserverid: 4\n\t user");
-        assertEquals(stateDump(clean), stateDump(noisy));
-        assertFalse(stateDump(clean).equals(stateDump(noisy.replace("balance = 10", "balance = 11"))));
-        assertFalse(stateDump(clean).equals(stateDump(noisy.replace("4 available", "5 available"))));
-        assertFalse(stateDump(clean).equals(stateDump(noisy.replace("3 pending", "2 pending"))));
-    }
-
-    private static String stateDump(String contents) {
-        int begin = contents.lastIndexOf(" ----------- Users ----------- ");
-        assertTrue(begin >= 0);
-        int end = contents.indexOf(" -----------    done     ----------- ", begin);
-        assertTrue(end > begin);
-        StringBuilder state = new StringBuilder();
-        for (String line : contents.substring(begin, end).split("\n")) {
-            String record = line.trim();
-            // RPC threads also print here; compare all state records, not their interleaved logs.
-            if (record.startsWith("-----------") || record.startsWith("user ") || record.startsWith("order ")) {
-                state.append(record).append('\n');
-            }
-        }
-        return state.toString();
+        assertEquals(AuditTestSupport.stateDump(clean), AuditTestSupport.stateDump(noisy));
+        assertFalse(AuditTestSupport.stateDump(clean).equals(AuditTestSupport.stateDump(noisy.replace("balance = 10", "balance = 11"))));
+        assertFalse(AuditTestSupport.stateDump(clean).equals(AuditTestSupport.stateDump(noisy.replace("4 available", "5 available"))));
+        assertFalse(AuditTestSupport.stateDump(clean).equals(AuditTestSupport.stateDump(noisy.replace("3 pending", "2 pending"))));
     }
 
     private static final class Cluster implements AutoCloseable {
@@ -296,7 +280,7 @@ public class FastConsensusRegressionTest extends TestCase {
             return Files.readAllLines(log).stream().filter(line -> line.startsWith("Setting response for command with id = ")).toList();
         }
         String dump(Path log) throws Exception {
-            return stateDump(Files.readString(log));
+            return AuditTestSupport.stateDump(Files.readString(log));
         }
         void checkPrefixes() throws Exception {
             List<String> expected = executions(logs.get(0));
