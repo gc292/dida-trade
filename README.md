@@ -1,6 +1,9 @@
 # DIDA-Trade
 
 [![Build](https://github.com/gc292/dida-trade/actions/workflows/build.yml/badge.svg)](https://github.com/gc292/dida-trade/actions/workflows/build.yml)
+![Java 22](https://img.shields.io/badge/Java-22-B54A21)
+![gRPC 1.36](https://img.shields.io/badge/gRPC-1.36-176557)
+![Paxos Classic / Multi / Fast](https://img.shields.io/badge/Paxos-Classic%20%2F%20Multi%20%2F%20Fast-355C91)
 
 A replicated trading service in **Java and gRPC**. Replicas use Classic Paxos,
 Multi-Paxos or Fast Paxos to agree on the order of trades. Balance reads skip
