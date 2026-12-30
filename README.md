@@ -100,8 +100,3 @@ implementation assumes non-Byzantine peers, stable request identities and
 available quorums.
 The [running guide](docs/running.md#known-limitations) records the remaining domain
 and transport limitations.
-
-## Authors
-
-Guilherme Caria, Filipe Mesquita and Sarthak Joshi. The Git history includes the
-original course code and subsequent contributions.
