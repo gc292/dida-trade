@@ -28,7 +28,9 @@ case "$1" in
     *) usage >&2; exit 1 ;;
 esac
 
-source "$ROOT/dev_env/env.sh"
+if [[ -f "$ROOT/dev_env/env.sh" ]]; then
+    source "$ROOT/dev_env/env.sh"
+fi
 cd -- "$ROOT/$module"
 
 if [[ "$1" == build ]]; then

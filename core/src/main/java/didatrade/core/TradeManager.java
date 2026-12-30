@@ -53,10 +53,10 @@ public class TradeManager {
         User user = this.users.get(user_id);
         int  n_items;
 
-        if (user == null)
+        if (user == null || fraction < 1 || fraction > 100)
             return false;
 
-        n_items = user.getStock() * fraction / 100;
+        n_items = (int) ((long) user.getStock() * fraction / 100);
 
         System.out.println("\n\t in sell for user " + user_id + " with stock " + user.getStock() + " selling " + fraction + "%  = " + n_items + " items.\n");
 
@@ -75,10 +75,10 @@ public class TradeManager {
         User user = this.users.get(user_id);
         int  n_items;
 
-        if (user == null)
+        if (user == null || fraction < 1 || fraction > 100)
             return false;
 
-        n_items = user.getBalance() * fraction / 100;
+        n_items = (int) ((long) user.getBalance() * fraction / 100);
 
 
         System.out.println("\n\t in acquire for user " + user_id + " with balance " + user.getBalance() + " acquiring " + fraction + "%  = " + n_items + " items.\n");

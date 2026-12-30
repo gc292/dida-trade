@@ -2,13 +2,11 @@
 
 [![Build](https://github.com/gc292/dida-trade/actions/workflows/build.yml/badge.svg)](https://github.com/gc292/dida-trade/actions/workflows/build.yml)
 
-A replicated trading service built in Java with gRPC. Multiple clients submit buy
-and sell orders to a set of replicas, which use Paxos to agree on the order of
-execution. The project implements Classic Paxos, Multi-Paxos and Fast Paxos, plus
-causal balance reads and a partial implementation of dynamic membership.
+A replicated trading service in **Java and gRPC**. Replicas use Classic Paxos,
+Multi-Paxos or Fast Paxos to agree on the order of trades. Balance reads skip
+consensus while preserving the client's causal dependencies.
 
-Developed for Distributed Applications Design at Instituto Superior Técnico,
-2026/2027.
+Developed for Distributed Applications Design at Instituto Superior Técnico, 2026/2027.
 
 ## Consensus and replication
 
@@ -17,12 +15,15 @@ Developed for Distributed Applications Design at Instituto Superior Técnico,
 | Classic Paxos | 3 replicas, schedule A | Preparation and acceptance for each log position |
 | Multi-Paxos | 3 replicas, schedule A | Reuses a prepared ballot across log positions |
 | Fast Paxos | 5 replicas, schedule B | Direct acceptor voting with collision recovery |
-| Reconfiguration | 7 replicas, schedule C | Changes acceptor membership and transfers the decided log using Multi-Paxos |
+| Reconfiguration | 7 replicas, schedule C | Multi-Paxos transfers the decided log as acceptors shift from 0–4 to 2–6 (partial support) |
 
-Clients broadcast command payloads; consensus orders their request IDs. Replicas
-execute the contiguous decided prefix, wait for missing payloads and deduplicate
-repeated requests. A `balance` read carries the client's observed version and
-waits for that dependency locally, without entering consensus.
+Clients broadcast commands to replicas. Paxos orders only the request IDs.
+Each replica executes commands in log order, waiting for missing payloads and
+ignoring duplicates.
+
+For example, after a client buys stock, it can read its balance from another
+replica. The client sends the version it observed, and the replica waits until
+it has applied at least that version. A concurrent trade may still be missing.
 
 ```mermaid
 flowchart LR
@@ -32,24 +33,24 @@ flowchart LR
     Consensus --> Log[Decided log]
     Log --> Executor[Ordered execution]
     Executor --> State[Wallets, stock and order matching]
+    Client -->|balance request and minimum version| State
     State -->|balance and version| Client
 ```
 
-## Build and run
+## Failure handling
 
-The supplied setup targets Linux x86-64, including WSL. It installs Java 22,
-Maven 3.8.4 and Protobuf 3.12.0 into a gitignored `dev_env/` directory.
+The test suite includes scenarios with real gRPC processes. Three examples show
+how replicas handle failures and delayed messages.
 
-```bash
-git clone git@github.com:gc292/dida-trade.git
-cd dida-trade
-bash scripts/setup_env.sh
-source dev_env/env.sh
-mvn clean install
-```
+- [Consensus retries](server/src/test/java/didatrade/server/ConsensusRegressionTest.java) freeze two replicas, submit a duplicate request and restore quorum.
+- [Fast Paxos recovery](server/src/test/java/didatrade/server/FastRecoveryLoopTest.java) checks how replicas handle collisions, missing payloads and out-of-order decisions.
+- [State transfer](server/src/test/java/didatrade/server/StateTransferRegressionTest.java) checks that replicas catch up when acceptor membership changes.
 
-With Java 22 and Maven already installed, run `mvn clean install` directly. Maven
-fetches the Linux x86-64 Protobuf and gRPC generators configured in `contract/`.
+## Run locally
+
+On Linux x86-64 or WSL with Java 22 and Maven, run `mvn clean install` to build
+all modules and run the tests. The [running guide](docs/running.md) includes
+tool installation, other Paxos modes and fault injection.
 
 For a three-replica Classic Paxos session, run each command in its own terminal
 from the repository root:
@@ -72,11 +73,10 @@ balance 20
 balance 21
 ```
 
-See the [running guide](docs/running.md) for Multi-Paxos, Fast Paxos,
-reconfiguration, administrative ballots and fault injection. Replicas use
-base port + replica ID; the shortcuts use ports 9000 through 9002.
+On a fresh cluster, the trade moves 50 units of stock from user 20 to user 21.
+The seller's balance rises to **150** and the buyer's falls to **50**.
 
-## Code and tests
+## Modules
 
 | Module | Responsibility |
 | --- | --- |
@@ -88,11 +88,6 @@ base port + replica ID; the shortcuts use ports 9000 through 9002.
 | `console` | Ballot changes and crash, freeze and delay controls |
 | `util` | RPC collectors and asynchronous delivery helpers |
 
-`mvn clean install` runs the full reactor and its tests. The suite covers
-consensus recovery, collision handling, duplicate delivery, causal reads and
-state transfer, including real gRPC and fault-injection scenarios. GitHub Actions
-runs the same build on Linux with Java 22.
-
 ## Limits
 
 State is held in memory; a process restart does not recover its previous state.
@@ -102,7 +97,7 @@ not implemented. State transfers resend complete prefixes.
 
 Leader changes in Classic and Multi are requested through the console. The
 implementation assumes non-Byzantine peers, stable request identities and
-available quorums. It has not been benchmarked for throughput or latency.
+available quorums.
 The [running guide](docs/running.md#known-limitations) records the remaining domain
 and transport limitations.
 

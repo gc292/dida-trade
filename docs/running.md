@@ -38,7 +38,7 @@ The setup script installs tools into `dev_env/` and generates `env.sh` with path
 
 ## Running locally
 
-Start each component in a **separate terminal**. Load the environment from the repository root before changing into a module:
+Start each component in a **separate terminal**. If you used the setup script, load the environment from the repository root before changing into a module:
 
 ```bash
 source dev_env/env.sh
@@ -223,8 +223,7 @@ mvn clean install
 - State is in memory: durable restart recovery, checkpoints and log compaction are not implemented.
 - Correctness assumes non-Byzantine peers, stable request identities, eventual command-payload availability and usable quorums. Classic/Multi leader changes are requested administratively; Fast additionally advances ballots on proven collisions.
 - Delivery retries address terminal RPC failures. A call that never completes still depends on eventual transport progress or unfreezing the receiver.
-- Two inherited domain limitations remain: `populate` does not reinitialize existing users, and percentage calculations can overflow for large integer balances or stock values. Startup creates users 0-9 with wallet and stock 10.
-- No comparative latency or throughput measurements are claimed.
+- `populate` does not reinitialize existing users. Startup creates users 0-9 with wallet and stock 10.
 
 ## Authors
 
